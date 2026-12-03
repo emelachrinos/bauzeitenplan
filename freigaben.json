@@ -1,9 +1,0 @@
-{
- "gewerke": {"el": "Elektriker", "tb": "Trockenbauer", "ma": "Maler", "fl": "Fliesenleger", "mb": "Metallbauer", "lu": "Lüftung (HLS)", "rn": "Reinigung"},
- "projekte": [
-  {"id": "kureck", "titel": "FBW KurEck", "zusatz": "Allgemeinflure 1.–20. Stock", "ort": "Taunusstraße, 65183 Wiesbaden", "pfad": "kureck/"}
- ],
- "personen": [
-  {"name": "Fabian Schlitt", "gewerk": "rn", "projekte": ["kureck"]}
- ]
-}
