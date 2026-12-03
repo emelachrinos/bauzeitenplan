@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bauzeitenplan">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MundS – Bauzeitenplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171a);--ink:light-dark(#16191c,#e8eaec);--mute:light-dark(#5d6670,#9aa3ad);--line:light-dark(#dfe3e7,#2c3238);--soft:light-dark(#f3f5f7,#1c2024);--red:light-dark(#d4211c,#ff5a52);--und:light-dark(#a7a7a7,#7c838a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.logo{position:relative;aspect-ratio:1288/608;width:var(--w,120px)}
+.logo i{position:absolute;inset:0;background:var(--ink);-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.logo i+i{background:var(--und);clip-path:inset(0 34.4% 0 52.4%)}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);cursor:pointer;transition:opacity .45s ease}
+#splash .logo{--w:clamp(110px,24vw,170px)}
+#splash.gone{opacity:0;pointer-events:none}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+main>.logo{--w:96px;margin-bottom:22px}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:34px;line-height:1.05;margin:0 0 26px;text-align:center}
+.card{width:100%;max-width:380px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px}
+select,input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 18px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+select:focus,input:focus{outline:none;border-color:var(--ink)}
+button.go{width:100%;font:600 17px Barlow,sans-serif;color:var(--bg);background:var(--ink);border:0;border-radius:10px;padding:13px;cursor:pointer}
+button.go:disabled{opacity:.35;cursor:default}
+.err{color:var(--red);font-size:15px;margin:14px 0 0;min-height:1.5em}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+.who b{color:var(--ink);font-weight:600}
+.who button{font:inherit;color:var(--mute);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+a.proj{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:12px;padding:16px 44px 16px 18px;margin-bottom:12px;position:relative;background:var(--bg)}
+a.proj:hover,a.proj:focus-visible{border-color:var(--ink);outline:none}
+a.proj::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-top:2px solid var(--ink);border-right:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+a.proj .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;line-height:1.1}
+a.proj .s{font-size:15px;margin-top:2px}
+a.proj .o{font-size:14px;color:var(--mute);margin-top:2px}
+.empty{color:var(--mute);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="logo"><i></i><i></i></div></div>
+<main>
+  <div class="logo" role="img" aria-label="MundS Architekten"><i></i><i></i></div>
+  <h1>Bauzeitenplan</h1>
+
+  <form class="card" id="login" hidden autocomplete="on">
+    <label for="gw">Gewerk</label>
+    <select id="gw" required><option value="">Bitte wählen</option></select>
+    <label for="nm">Name</label>
+    <input id="nm" name="name" autocomplete="name" autocapitalize="words" placeholder="Vor- und Nachname" required>
+    <button class="go" id="go" type="submit" disabled>Weiter</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <div class="card" id="projects" hidden>
+    <div class="who"><span><b id="whon"></b> · <span id="whog"></span></span><button type="button" id="out">Abmelden</button></div>
+    <div id="plist"></div>
+  </div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let F=null;
+const ready=fetch("freigaben.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{F=d}).catch(()=>{F={gewerke:{},projekte:[],personen:[]}});
+
+// Logo 2 Sekunden, Tippen überspringt
+let shown=false;
+function reveal(){if(shown)return;shown=true;ready.then(start);const s=$("splash");s.classList.add("gone");setTimeout(()=>s.remove(),500)}
+setTimeout(reveal,2000);$("splash").addEventListener("click",reveal);
+
+function find(name,gw){const n=norm(name);return F.personen.find(p=>p.gewerk===gw&&norm(p.name)===n)||null}
+function save(p){try{localStorage.setItem("bzp-user",JSON.stringify({name:p.name,gewerk:p.gewerk,projekte:p.projekte,ts:Date.now()}))}catch(e){}}
+function stored(){try{return JSON.parse(localStorage.getItem("bzp-user")||"null")}catch(e){return null}}
+
+function start(){
+  const sel=$("gw");
+  if(sel.options.length===1)Object.entries(F.gewerke).sort((a,b)=>a[1].localeCompare(b[1],"de")).forEach(([k,v])=>sel.add(new Option(v,k)));
+  const u=stored(),p=u&&find(u.name,u.gewerk);
+  if(p){save(p);showProjects(p)}else{try{localStorage.removeItem("bzp-user")}catch(e){}showLogin()}
+}
+function showLogin(){$("projects").hidden=true;$("login").hidden=false;check()}
+function check(){$("go").disabled=!($("gw").value&&norm($("nm").value));$("err").textContent=""}
+$("gw").addEventListener("change",check);$("nm").addEventListener("input",check);
+$("login").addEventListener("submit",e=>{e.preventDefault();const p=find($("nm").value,$("gw").value);
+  if(!p){$("err").textContent="Für diese Angaben ist noch kein Plan freigegeben. Bitte bei MundS Architekten melden.";return}
+  save(p);showProjects(p)});
+function showProjects(p){$("login").hidden=true;$("projects").hidden=false;$("whon").textContent=p.name;$("whog").textContent=F.gewerke[p.gewerk]||p.gewerk;
+  const L=F.projekte.filter(x=>p.projekte.includes(x.id));
+  $("plist").innerHTML=L.length?L.map(x=>`<a class="proj" href="${esc(x.pfad)}"><div class="t">Bauzeitenplan ${esc(x.titel)}</div>${x.zusatz?`<div class="s">${esc(x.zusatz)}</div>`:""}${x.ort?`<div class="o">${esc(x.ort)}</div>`:""}</a>`).join(""):`<p class="empty">Noch kein Projekt freigegeben.</p>`}
+$("out").addEventListener("click",()=>{try{localStorage.removeItem("bzp-user")}catch(e){}$("nm").value="";$("gw").value="";showLogin()});
+})();
+</script>
+</body>
+</html>
